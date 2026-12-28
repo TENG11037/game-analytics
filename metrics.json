@@ -1,0 +1,459 @@
+{
+  "data_source": "synthetic_demo_only",
+  "seed": 42,
+  "start_date": "2025-09-01",
+  "end_date": "2025-10-12",
+  "daily": [
+    {
+      "day": "2025-09-01",
+      "dau": 69,
+      "sessions": 90,
+      "avg_session_minutes": 32.2,
+      "sessions_per_user": 1.3
+    },
+    {
+      "day": "2025-09-02",
+      "dau": 111,
+      "sessions": 149,
+      "avg_session_minutes": 28.2,
+      "sessions_per_user": 1.34
+    },
+    {
+      "day": "2025-09-03",
+      "dau": 137,
+      "sessions": 178,
+      "avg_session_minutes": 29.4,
+      "sessions_per_user": 1.3
+    },
+    {
+      "day": "2025-09-04",
+      "dau": 136,
+      "sessions": 165,
+      "avg_session_minutes": 30.0,
+      "sessions_per_user": 1.21
+    },
+    {
+      "day": "2025-09-05",
+      "dau": 160,
+      "sessions": 200,
+      "avg_session_minutes": 31.6,
+      "sessions_per_user": 1.25
+    },
+    {
+      "day": "2025-09-06",
+      "dau": 177,
+      "sessions": 228,
+      "avg_session_minutes": 30.0,
+      "sessions_per_user": 1.29
+    },
+    {
+      "day": "2025-09-07",
+      "dau": 188,
+      "sessions": 232,
+      "avg_session_minutes": 32.1,
+      "sessions_per_user": 1.23
+    },
+    {
+      "day": "2025-09-08",
+      "dau": 192,
+      "sessions": 250,
+      "avg_session_minutes": 30.5,
+      "sessions_per_user": 1.3
+    },
+    {
+      "day": "2025-09-09",
+      "dau": 194,
+      "sessions": 250,
+      "avg_session_minutes": 30.9,
+      "sessions_per_user": 1.29
+    },
+    {
+      "day": "2025-09-10",
+      "dau": 200,
+      "sessions": 251,
+      "avg_session_minutes": 30.0,
+      "sessions_per_user": 1.25
+    },
+    {
+      "day": "2025-09-11",
+      "dau": 208,
+      "sessions": 263,
+      "avg_session_minutes": 31.5,
+      "sessions_per_user": 1.26
+    },
+    {
+      "day": "2025-09-12",
+      "dau": 199,
+      "sessions": 260,
+      "avg_session_minutes": 32.4,
+      "sessions_per_user": 1.31
+    },
+    {
+      "day": "2025-09-13",
+      "dau": 213,
+      "sessions": 286,
+      "avg_session_minutes": 30.3,
+      "sessions_per_user": 1.34
+    },
+    {
+      "day": "2025-09-14",
+      "dau": 224,
+      "sessions": 278,
+      "avg_session_minutes": 30.4,
+      "sessions_per_user": 1.24
+    },
+    {
+      "day": "2025-09-15",
+      "dau": 218,
+      "sessions": 270,
+      "avg_session_minutes": 28.8,
+      "sessions_per_user": 1.24
+    },
+    {
+      "day": "2025-09-16",
+      "dau": 224,
+      "sessions": 279,
+      "avg_session_minutes": 31.3,
+      "sessions_per_user": 1.25
+    },
+    {
+      "day": "2025-09-17",
+      "dau": 223,
+      "sessions": 279,
+      "avg_session_minutes": 30.5,
+      "sessions_per_user": 1.25
+    },
+    {
+      "day": "2025-09-18",
+      "dau": 228,
+      "sessions": 286,
+      "avg_session_minutes": 29.3,
+      "sessions_per_user": 1.25
+    },
+    {
+      "day": "2025-09-19",
+      "dau": 239,
+      "sessions": 309,
+      "avg_session_minutes": 30.7,
+      "sessions_per_user": 1.29
+    },
+    {
+      "day": "2025-09-20",
+      "dau": 214,
+      "sessions": 281,
+      "avg_session_minutes": 30.0,
+      "sessions_per_user": 1.31
+    },
+    {
+      "day": "2025-09-21",
+      "dau": 231,
+      "sessions": 299,
+      "avg_session_minutes": 29.8,
+      "sessions_per_user": 1.29
+    },
+    {
+      "day": "2025-09-22",
+      "dau": 238,
+      "sessions": 319,
+      "avg_session_minutes": 29.6,
+      "sessions_per_user": 1.34
+    },
+    {
+      "day": "2025-09-23",
+      "dau": 233,
+      "sessions": 299,
+      "avg_session_minutes": 30.3,
+      "sessions_per_user": 1.28
+    },
+    {
+      "day": "2025-09-24",
+      "dau": 215,
+      "sessions": 276,
+      "avg_session_minutes": 29.5,
+      "sessions_per_user": 1.28
+    },
+    {
+      "day": "2025-09-25",
+      "dau": 232,
+      "sessions": 305,
+      "avg_session_minutes": 30.3,
+      "sessions_per_user": 1.31
+    },
+    {
+      "day": "2025-09-26",
+      "dau": 253,
+      "sessions": 323,
+      "avg_session_minutes": 29.6,
+      "sessions_per_user": 1.28
+    },
+    {
+      "day": "2025-09-27",
+      "dau": 245,
+      "sessions": 318,
+      "avg_session_minutes": 29.4,
+      "sessions_per_user": 1.3
+    },
+    {
+      "day": "2025-09-28",
+      "dau": 239,
+      "sessions": 307,
+      "avg_session_minutes": 31.3,
+      "sessions_per_user": 1.28
+    },
+    {
+      "day": "2025-09-29",
+      "dau": 249,
+      "sessions": 319,
+      "avg_session_minutes": 29.9,
+      "sessions_per_user": 1.28
+    },
+    {
+      "day": "2025-09-30",
+      "dau": 257,
+      "sessions": 337,
+      "avg_session_minutes": 28.5,
+      "sessions_per_user": 1.31
+    },
+    {
+      "day": "2025-10-01",
+      "dau": 247,
+      "sessions": 318,
+      "avg_session_minutes": 30.0,
+      "sessions_per_user": 1.29
+    },
+    {
+      "day": "2025-10-02",
+      "dau": 223,
+      "sessions": 291,
+      "avg_session_minutes": 28.9,
+      "sessions_per_user": 1.3
+    },
+    {
+      "day": "2025-10-03",
+      "dau": 212,
+      "sessions": 272,
+      "avg_session_minutes": 29.1,
+      "sessions_per_user": 1.28
+    },
+    {
+      "day": "2025-10-04",
+      "dau": 234,
+      "sessions": 296,
+      "avg_session_minutes": 30.1,
+      "sessions_per_user": 1.26
+    },
+    {
+      "day": "2025-10-05",
+      "dau": 227,
+      "sessions": 290,
+      "avg_session_minutes": 28.6,
+      "sessions_per_user": 1.28
+    },
+    {
+      "day": "2025-10-06",
+      "dau": 226,
+      "sessions": 293,
+      "avg_session_minutes": 32.0,
+      "sessions_per_user": 1.3
+    },
+    {
+      "day": "2025-10-07",
+      "dau": 232,
+      "sessions": 293,
+      "avg_session_minutes": 30.5,
+      "sessions_per_user": 1.26
+    },
+    {
+      "day": "2025-10-08",
+      "dau": 238,
+      "sessions": 302,
+      "avg_session_minutes": 30.5,
+      "sessions_per_user": 1.27
+    },
+    {
+      "day": "2025-10-09",
+      "dau": 228,
+      "sessions": 283,
+      "avg_session_minutes": 29.6,
+      "sessions_per_user": 1.24
+    },
+    {
+      "day": "2025-10-10",
+      "dau": 234,
+      "sessions": 301,
+      "avg_session_minutes": 30.9,
+      "sessions_per_user": 1.29
+    },
+    {
+      "day": "2025-10-11",
+      "dau": 223,
+      "sessions": 286,
+      "avg_session_minutes": 30.0,
+      "sessions_per_user": 1.28
+    },
+    {
+      "day": "2025-10-12",
+      "dau": 248,
+      "sessions": 326,
+      "avg_session_minutes": 29.7,
+      "sessions_per_user": 1.31
+    }
+  ],
+  "retention": [
+    {
+      "lag": 1,
+      "eligible_players": 3216,
+      "returning_players": 1531,
+      "retention_pct": 47.61
+    },
+    {
+      "lag": 7,
+      "eligible_players": 2742,
+      "returning_players": 264,
+      "retention_pct": 9.63
+    }
+  ],
+  "cohorts": [
+    {
+      "cohort_week": "2025-09-01",
+      "lag": 1,
+      "eligible_players": 539,
+      "returning_players": 242,
+      "retention_pct": 44.9
+    },
+    {
+      "cohort_week": "2025-09-01",
+      "lag": 7,
+      "eligible_players": 539,
+      "returning_players": 39,
+      "retention_pct": 7.24
+    },
+    {
+      "cohort_week": "2025-09-08",
+      "lag": 1,
+      "eligible_players": 544,
+      "returning_players": 252,
+      "retention_pct": 46.32
+    },
+    {
+      "cohort_week": "2025-09-08",
+      "lag": 7,
+      "eligible_players": 544,
+      "returning_players": 52,
+      "retention_pct": 9.56
+    },
+    {
+      "cohort_week": "2025-09-15",
+      "lag": 1,
+      "eligible_players": 554,
+      "returning_players": 273,
+      "retention_pct": 49.28
+    },
+    {
+      "cohort_week": "2025-09-15",
+      "lag": 7,
+      "eligible_players": 554,
+      "returning_players": 54,
+      "retention_pct": 9.75
+    },
+    {
+      "cohort_week": "2025-09-22",
+      "lag": 1,
+      "eligible_players": 569,
+      "returning_players": 279,
+      "retention_pct": 49.03
+    },
+    {
+      "cohort_week": "2025-09-22",
+      "lag": 7,
+      "eligible_players": 569,
+      "returning_players": 61,
+      "retention_pct": 10.72
+    },
+    {
+      "cohort_week": "2025-09-29",
+      "lag": 1,
+      "eligible_players": 536,
+      "returning_players": 253,
+      "retention_pct": 47.2
+    },
+    {
+      "cohort_week": "2025-09-29",
+      "lag": 7,
+      "eligible_players": 536,
+      "returning_players": 58,
+      "retention_pct": 10.82
+    },
+    {
+      "cohort_week": "2025-10-06",
+      "lag": 1,
+      "eligible_players": 474,
+      "returning_players": 232,
+      "retention_pct": 48.95
+    }
+  ],
+  "funnel": [
+    {
+      "stage": "Signup",
+      "players": 3296,
+      "signup_conversion_pct": 100.0
+    },
+    {
+      "stage": "Session started",
+      "players": 3094,
+      "signup_conversion_pct": 93.87
+    },
+    {
+      "stage": "Tutorial started",
+      "players": 2740,
+      "signup_conversion_pct": 83.13
+    },
+    {
+      "stage": "Tutorial completed",
+      "players": 2043,
+      "signup_conversion_pct": 61.98
+    },
+    {
+      "stage": "First raid entered",
+      "players": 1779,
+      "signup_conversion_pct": 53.97
+    }
+  ],
+  "balance": [
+    {
+      "role": "guardian",
+      "finished_raids": 4671,
+      "successful_extractions": 2410,
+      "extraction_rate_pct": 51.59,
+      "unique_players": 2283
+    },
+    {
+      "role": "runner",
+      "finished_raids": 4604,
+      "successful_extractions": 2786,
+      "extraction_rate_pct": 60.51,
+      "unique_players": 2304
+    },
+    {
+      "role": "scout",
+      "finished_raids": 4529,
+      "successful_extractions": 2546,
+      "extraction_rate_pct": 56.22,
+      "unique_players": 2256
+    }
+  ],
+  "platform_retention": [
+    {
+      "platform": "console",
+      "eligible_players": 961,
+      "returning_players": 115,
+      "retention_pct": 11.97
+    },
+    {
+      "platform": "pc",
+      "eligible_players": 1781,
+      "returning_players": 149,
+      "retention_pct": 8.37
+    }
+  ]
+}
