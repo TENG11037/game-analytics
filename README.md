@@ -4,7 +4,7 @@
 
 Turn one game event CSV into an offline report with a daily activity chart, a two-step activation funnel and overall day-one retention. Run it yourself or use it as an agent skill. Python 3.10+ and the standard SQLite 3.25+ module are all you need.
 
-[CSV template](assets/example.csv) · [Agent setup](#agent-setup) · [Counting rules](references/data.md) · [Sample results](examples/demo/metrics.json)
+[Use free on Agensi](https://www.agensi.io/skills/relay-game-analytics) · [CSV template](assets/example.csv) · [Agent setup](#agent-setup) · [Counting rules](references/data.md) · [Sample results](examples/demo/metrics.json)
 
 ![Relay's free player snapshot with daily activity and eligible return counts](examples/preview.png)
 
@@ -49,6 +49,14 @@ The example has two daily active players on January 2, two of three signups acti
 Use the exact event name `signup`. Without it, daily activity is still available and both rates are marked unavailable. Remove passive system events first. Include `event_id` for duplicate checks. Use `--end YYYY-MM-DD` to exclude an incomplete final day. Review missing dates before treating a zero as inactivity. See [input and metric details](references/data.md).
 
 ## Agent setup
+
+### Use a connected agent
+
+Open [Relay Game Analytics on Agensi](https://www.agensi.io/skills/relay-game-analytics) and follow **Connect your agent**. The free listing uses the same analysis script as this repository. Choose an agent that can run Python and write local files. To try it without sharing a player log, ask the agent to run the built-in demo.
+
+> Use Relay Game Analytics to run the synthetic demo. Show last-day DAU and day-one retention. How many signups were excluded, and why? Link the offline report.
+
+### Install locally
 
 From a fresh checkout, build and install the skill for the current Codex user.
 
