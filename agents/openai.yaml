@@ -1,4 +1,4 @@
 interface:
   display_name: "Relay Game Analytics"
-  short_description: "Analyze player retention, funnels, and revenue offline"
-  default_prompt: "Use $game-analytics to inspect my event CSV, build an offline dashboard, and explain where players drop out."
+  short_description: "Check daily players, activation and day-one retention"
+  default_prompt: "Use $game-analytics to check my game CSV and show how many players returned the next day."

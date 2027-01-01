@@ -1,14 +1,14 @@
-# Relay · Game Analytics
+# Relay Game Analytics
 
-Turn a game event CSV into an **offline dashboard** for player activity, retention, conversion, and revenue. Run it from the command line or ask a coding agent to analyze a file with the `game-analytics` skill.
+**Free edition** · How many players were active today? How many started playing after signup? How many came back the next day?
 
-Relay uses Python 3.10+ and SQLite from the standard library. It runs locally without an API key, a database server, or third-party packages.
+Turn one game event CSV into an offline report with a daily activity chart, a two-step activation funnel and overall day-one retention. Run it yourself or use it as an agent skill. Python 3.10+ and the standard SQLite 3.25+ module are all you need.
 
-[Quick start](#quick-start) · [CSV template](assets/example.csv) · [Agent setup](#use-as-an-agent-skill) · [Metric definitions](references/data.md) · [Demo results](examples/demo/metrics.json)
+[CSV template](assets/example.csv) · [Agent setup](#agent-setup) · [Counting rules](references/data.md) · [Sample results](examples/demo/metrics.json)
 
-![Relay dashboard showing daily active players, new signups, and the tutorial funnel for a synthetic game](examples/preview.png)
+![Relay's free player snapshot with daily activity and eligible return counts](examples/preview.png)
 
-## Quick start
+## Try it in one minute
 
 ```bash
 git clone https://github.com/TENG11037/game-analytics.git
@@ -16,107 +16,60 @@ cd game-analytics
 python -X utf8 analytics.py demo --out relay-demo
 ```
 
-Open **`relay-demo/dashboard.html`** in a browser. Switch between DAU, WAU, MAU, and gross revenue. Hover over the chart or use the arrow keys to explore daily values. In the funnel, choose **Step** to see conversion from the preceding stage.
+Open `relay-demo/dashboard.html` in a browser. It works offline with JavaScript disabled. Expand **View daily counts** for the numbers behind the chart. To skip setup, [download the standalone demo report](https://raw.githubusercontent.com/TENG11037/game-analytics/main/examples/demo/dashboard.html) and open the saved file locally.
 
-To skip setup, [download the standalone demo HTML](https://raw.githubusercontent.com/TENG11037/game-analytics/main/examples/demo/dashboard.html), save it as `dashboard.html`, and open the saved file with JavaScript enabled. All demo data is synthetic.
+The demo generates 4,114 synthetic events over 14 days. It has 321 active players on June 14. Of 1,471 signups, 1,214 started playing on their signup day. Only 1,303 had time to return the next day, and 502 did. That makes day-one retention **38.5%**. The 168 final-day signups have no follow-up yet.
 
-### What the demo shows
+## Use your own data
 
-The default run simulates **47,911 events from 6,596 signups** over 84 days with seed 42.
-
-| Question | Result | How to read it |
-| --- | --- | --- |
-| How many players came back on day 7? | [544 of 6,059 (8.98%)](examples/demo/retention.csv) | The other 537 signups had less than seven days of follow-up. |
-| Where did the most players drop out? | [1,418 during the tutorial](examples/demo/funnel.csv) | Of 5,410 starters, 3,992 completed it. The step conversion was 73.79%. |
-| What share of active players paid? | [852 of 6,531 (13.05%)](examples/demo/summary.csv) | The denominator includes everyone active in the period, counted once. |
-
-The tutorial loss identifies a place to investigate. In a real game, first check that completion events arrive on every platform, then compare individual tutorial steps. The demo alone cannot explain why players left.
-
-## Analyze your own CSV
-
-Start with the [13-row example](assets/example.csv). Replace the path in both commands with your own file when ready.
-
-```bash
-python -X utf8 analytics.py inspect assets/example.csv
-python -X utf8 analytics.py events assets/example.csv --out relay-report --funnel signup session_start purchase
-```
-
-`inspect` shows the matched columns, date range, event frequencies, duplicate count, and purchase coverage. `events` writes an interactive `dashboard.html`, aggregate `metrics.json`, and individual CSV tables. Use a new output directory for each run.
-
-Each row represents one event. Only three columns are required.
+Use a UTF-8 CSV containing one event per row.
 
 ```csv
 user_id,event_time,event_name
 p01,2026-01-01T08:00:00Z,signup
 p01,2026-01-01T08:03:00Z,session_start
-p01,2026-01-02T11:00:00Z,session_start
+p01,2026-01-02T15:00:00Z,session_start
 ```
 
-| Optional fields | Purpose |
+Run both commands with the [seven-row example](assets/example.csv), then replace the example path with your own file. Choose a new output folder for each run.
+
+```bash
+python -X utf8 analytics.py inspect assets/example.csv
+python -X utf8 analytics.py events assets/example.csv --out relay-report
+```
+
+The example has two daily active players on January 2, two of three signups activated and one of two eligible players returned on day one. The report folder contains an HTML snapshot and aggregate `metrics.json`. The input stays untouched.
+
+| Question | How Relay counts it |
 | --- | --- |
-| `event_id` | Remove repeated events. Conflicting rows with the same ID stop the import. |
-| `signup_date`, `platform` | Group players by registration week and first recorded platform. |
-| `amount`, `currency` | Calculate gross revenue, ARPU, ARPPU, and cumulative spend per new player. Use one currency per file. |
-| `variant` | Compare purchase conversion after assignment to an experiment. Supply one experiment per file. |
+| Who was active? | Each player with a non-signup event counts once per UTC date. |
+| Who started playing? | Players who recorded activity after their first signup on the same UTC date, divided by all signups. |
+| Who returned? | Players active on the very next UTC date, divided by signups with that day in the report. |
 
-For custom logs, match field names with `--map user_id=account_id` and event labels with `--signup register --purchase order_paid`. Use `--tz +08:00` to change the calendar boundary from UTC. If the latest day is incomplete, set `--end YYYY-MM-DD` to the last complete day. See [input formats and options](references/data.md#input).
+Use the exact event name `signup`. Without it, daily activity is still available and both rates are marked unavailable. Remove passive system events first. Include `event_id` for duplicate checks. Use `--end YYYY-MM-DD` to exclude an incomplete final day. Review missing dates before treating a zero as inactivity. See [input and metric details](references/data.md).
 
-**Privacy.** The CLI processes files locally. Reports omit raw player IDs but retain event names, platform labels, group names, and aggregate counts. Review small groups and labels before sharing. If you use an agent, its own file access and data policies also apply.
+## Agent setup
 
-## Use as an agent skill
-
-From a fresh clone, build the portable ZIP and install the skill for the current Codex user.
+From a fresh checkout, build and install the skill for the current Codex user.
 
 ```bash
 python -X utf8 package_skill.py --install
 ```
 
-To build only, run `python -X utf8 package_skill.py`. The output is `dist/game-analytics.zip`. The installer leaves existing archives and installations untouched. Use `--out` with a new archive path to build another copy.
+For a portable ZIP, run `python -X utf8 package_skill.py` without the install flag. Extract `dist/game-analytics.zip` into a folder named `game-analytics` in your agent's skills directory. Existing archives and installed skills stay intact. Choose a new archive with `--out` if needed.
 
-For manual setup, extract the ZIP into one of the directories below. [SKILL.md](SKILL.md) should be directly inside `game-analytics/`, alongside the bundled scripts, SQL, and assets.
+> Use $game-analytics to inspect events.csv and make a player snapshot. How many signups had a chance to return on day one?
 
-| Agent | Skill directory | How to invoke |
-| --- | --- | --- |
-| [Codex](https://developers.openai.com/codex/skills/) | `~/.agents/skills/game-analytics/` | `$game-analytics` |
-| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/game-analytics/` | `/game-analytics` |
-| [Cursor](https://cursor.com/docs/context/skills) | `.cursor/skills/game-analytics/` in your project | Select the skill in the agent. |
+## Edition scope
 
-Try these prompts in a new session.
+This repository contains the free edition. It includes CSV validation, daily activity, signup-day activation and overall day-one retention. Longer-term cohort analysis, configurable funnels, monetization, experiments and player segments belong to Relay Pro, a separate edition in development. Earlier development snapshots had a broader command set. The free commands and output schema above apply to the current version.
 
-> $game-analytics Run the synthetic demo and show me which tutorial step loses the most players. Include the counts and the step conversion rate.
+**Privacy.** The analysis runs in memory and makes no network requests. Use pseudonymous player identifiers. Reports omit raw identifiers and event labels. A connected agent may have its own data policies. Review small counts before sharing.
 
-> $game-analytics Inspect events.csv, flag any gaps in tracking, and generate an offline report. Compare D7 retention by platform and explain who qualifies for the denominator.
-
-## Metric choices
-
-- **Activity.** DAU, WAU, and MAU count distinct players over trailing 1, 7, and 30 calendar days. Every event except signup counts as activity. Filter passive notifications and system events before importing. Missing days count as zero.
-- **Retention.** D1, D7, and D30 measure returns on the exact target day. Each lag has its own eligible population. Without registration data, Relay labels the cohorts as first seen.
-- **Funnels.** A custom funnel follows each player's events in time order across sessions. Each player counts once per stage. Without a custom path, the report follows new players through activation and payment.
-- **Experiments.** For two eligible arms, Relay reports the conversion difference in percentage points, a 95% confidence interval, and a two-sided test. Check randomization and exclusions before attributing an effect to the treatment.
-- **Exploratory models.** The report includes behavioral clusters, a 30-day revenue estimate, and a seven-day inactivity forecast when enough data is available. The forecast includes a time-based validation score against a historical baseline. A week of inactivity does not establish permanent churn.
-
-See [the metric reference](references/data.md) for formulas, eligibility rules, and model limits.
-
-## Development and verification
+## Verification
 
 ```bash
 python -m unittest discover -v
 ```
 
-The tests compare event metrics against SQLite queries and independent rolling counts. They also cover duplicate payments, out-of-order events, observation cutoffs, experiment exclusions, and the CLI inside a freshly extracted ZIP.
-
-| Component | Responsibility |
-| --- | --- |
-| [analytics.py](analytics.py) | Command entry point and seeded game simulation |
-| [scripts/ingest.py](scripts/ingest.py) | CSV validation, timestamps, deduplication, and temporary SQLite storage |
-| [scripts/analysis.py](scripts/analysis.py) | Player-level aggregation, rolling activity, retention, and funnels |
-| [scripts/models.py](scripts/models.py) | Statistical tests, segmentation, and exploratory forecasts |
-| [scripts/relay.py](scripts/relay.py) | Event generation, report assembly, and export |
-
-### Original SQLite simulator
-
-Run `python analytics.py all --out build` to reproduce the original 42-day scenario. Open `build/report/dashboard.html`. The [original SQL funnel](funnel.sql) requires the tutorial steps to occur in the same session on signup day. The CSV demo uses an ordered path across sessions, so the results answer different questions.
-
-See the [SQLite walkthrough](references/sqlite.md) for the schema, sample queries, and original benchmarks. The [project walkthrough](INTERVIEW_NOTES.md) explains three edge cases using the small CSV.
-
-Relay is an AI-assisted portfolio project. All bundled event data, revenue, and experiment results come from simulations.
+Tests cover eligibility, date boundaries, event ordering, input safety and both packaged entry points. The marketplace build uses the same Python file and runs independently of the repository.
