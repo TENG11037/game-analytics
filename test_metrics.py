@@ -71,7 +71,7 @@ class GeneratorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             db=connect(Path(tmp)/'db');generate(db,seed=1,start=date(2025,1,1),days=8,users_per_day=3)
             out=Path(tmp)/'report'; export(analyze(db,'2025-01-01','2025-01-08'),out)
-            self.assertIn('SYNTHETIC DEMO DATA',(out/'dashboard.html').read_text())
+            self.assertIn('SYNTHETIC DEMO DATA',(out/'dashboard.html').read_text(encoding='utf-8'))
             self.assertTrue((out/'metrics.json').exists());self.assertTrue((out/'retention.csv').exists());db.close()
 
 if __name__=='__main__': unittest.main()

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Generate synthetic game telemetry and compute an offline SQL analytics report."""
+"""Relay | Analyze event CSVs or simulate an extraction game, entirely offline."""
 from __future__ import annotations
 
 import argparse
+from contextlib import closing
 import csv
 from datetime import date, timedelta
 from html import escape
@@ -200,8 +201,10 @@ def export(data: dict, out: Path) -> None:
 
 
 def main() -> None:
+    from scripts import relay
     parser=argparse.ArgumentParser(description=__doc__)
     sub=parser.add_subparsers(dest="operation",required=True)
+    relay.add_commands(sub)
     def generation_args(p):
         p.add_argument("--seed",type=int,default=42); p.add_argument("--start",default="2025-09-01",type=parse_day)
         p.add_argument("--days",type=int,default=42); p.add_argument("--users-per-day",type=int,default=70)
@@ -209,6 +212,12 @@ def main() -> None:
     rep=sub.add_parser("report",help="analyze existing demo DB"); rep.add_argument("--db",type=Path,default=Path("build/game.db")); rep.add_argument("--start"); rep.add_argument("--end"); rep.add_argument("--out",type=Path,default=Path("build/report"))
     both=sub.add_parser("all",help="generate+report in a single command"); generation_args(both); both.add_argument("--out",type=Path,default=Path("build")); both.add_argument("--replace",action="store_true")
     args=parser.parse_args()
+    if args.operation in ("demo", "events", "inspect"):
+        try:
+            relay.run(args, generate)
+        except (ValueError, OSError, sqlite3.Error, csv.Error, OverflowError) as error:
+            parser.error(str(error))
+        return
     if args.operation in ("generate","all"):
         path=args.db if args.operation=="generate" else args.out/"game.db"
         if not 8 <= args.days <= 365 or not 1 <= args.users_per_day <= 2000:
@@ -217,7 +226,7 @@ def main() -> None:
             if not args.replace: parser.error(f"{path} exists; choose another output or use --replace")
             path.unlink()
         path.parent.mkdir(parents=True,exist_ok=True)
-        with connect(path) as db:
+        with closing(connect(path)) as db:
             generate(db,seed=args.seed,start=args.start,days=args.days,users_per_day=args.users_per_day)
             print(f"Generated {db.execute('SELECT COUNT(*) FROM players').fetchone()[0]:,} synthetic signup records in {path}")
             if args.operation=="all":
@@ -225,7 +234,8 @@ def main() -> None:
                 print(f"Report: {args.out/'report/dashboard.html'}")
     elif args.operation=="report":
         if not args.db.is_file(): parser.error(f"Database not found: {args.db}")
-        with connect(args.db) as db:
+        with closing(sqlite3.connect(args.db.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+            db.row_factory=sqlite3.Row
             m=get_metadata(db); export(analyze(db,args.start or m['start_date'],args.end or m['end_date']),args.out)
             print(f"Report: {args.out/'dashboard.html'}")
 

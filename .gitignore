@@ -3,3 +3,8 @@ __pycache__/
 *.db
 build/
 .venv/
+dist/
+relay-demo/
+relay-report/
+.ruff_cache/
+examples/demo/synthetic_events.csv

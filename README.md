@@ -1,119 +1,122 @@
-# Relay — Game Telemetry Analytics / 游戏数据分析
+# Relay · Game Analytics
 
-**AI-assisted personal learning project. All data are deterministic synthetic simulation data.**
-**AI 辅助个人练习项目：所有数据均为可复现的模拟数据，不代表真实用户、真实游戏或商业效果。**
+Turn a game event CSV into an **offline dashboard** for player activity, retention, conversion, and revenue. Run it from the command line or ask a coding agent to analyze a file with the `game-analytics` skill.
 
-A small extraction-arena analytics project from event logs to metric tables and an offline dashboard. It focuses on practical Python, SQLite and SQL rather than a large framework. The simulated game has three fictional roles: scout, guardian, runner. No real accounts or commercial data are collected.
+Relay uses Python 3.10+ and SQLite from the standard library. It runs locally without an API key, a database server, or third-party packages.
 
-## What it demonstrates / 实现内容
+[Quick start](#quick-start) · [CSV template](assets/example.csv) · [Agent setup](#use-as-an-agent-skill) · [Metric definitions](references/data.md) · [Demo results](examples/demo/metrics.json)
 
-- Python 3 standard-library pipeline: generate, validate, analyze and export synthetic player/session/event/raid data.
-- SQLite relational modeling, indexed joins, recursive date spine, CTEs, `EXISTS`, de-duplication and cohort grouping.
-- DAU vs. sessions, eligible-denominator D1/D7 retention, weekly cohorts, day-0 tutorial funnel, role extraction outcomes and platform retention segmentation.
-- Responsive, offline HTML/SVG dashboard and CSV/JSON metric exports; no JS packages, CDN or API keys.
-- Eight reproducible unit/integration checks for data correctness and edge cases.
+![Relay dashboard showing daily active players, new signups, and the tutorial funnel for a synthetic game](examples/preview.png)
 
-## Quick start / 快速运行
-
-Python **3.10+**, no third-party dependencies. From project root:
+## Quick start
 
 ```bash
-python analytics.py all --out build
-python -m unittest test_metrics -v
+git clone https://github.com/TENG11037/game-analytics.git
+cd game-analytics
+python -X utf8 analytics.py demo --out relay-demo
 ```
 
-Open `build/report/dashboard.html` in a browser. Example outputs are already included in this repository’s root; opening `dashboard.html` works even without Python. To generate another independent scenario:
+Open **`relay-demo/dashboard.html`** in a browser. Switch between DAU, WAU, MAU, and gross revenue. Hover over the chart or use the arrow keys to explore daily values. In the funnel, choose **Step** to see conversion from the preceding stage.
+
+To skip setup, [download the standalone demo HTML](https://raw.githubusercontent.com/TENG11037/game-analytics/main/examples/demo/dashboard.html), save it as `dashboard.html`, and open the saved file with JavaScript enabled. All demo data is synthetic.
+
+### What the demo shows
+
+The default run simulates **47,911 events from 6,596 signups** over 84 days with seed 42.
+
+| Question | Result | How to read it |
+| --- | --- | --- |
+| How many players came back on day 7? | [544 of 6,059 (8.98%)](examples/demo/retention.csv) | The other 537 signups had less than seven days of follow-up. |
+| Where did the most players drop out? | [1,418 during the tutorial](examples/demo/funnel.csv) | Of 5,410 starters, 3,992 completed it. The step conversion was 73.79%. |
+| What share of active players paid? | [852 of 6,531 (13.05%)](examples/demo/summary.csv) | The denominator includes everyone active in the period, counted once. |
+
+The tutorial loss identifies a place to investigate. In a real game, first check that completion events arrive on every platform, then compare individual tutorial steps. The demo alone cannot explain why players left.
+
+## Analyze your own CSV
+
+Start with the [13-row example](assets/example.csv). Replace the path in both commands with your own file when ready.
 
 ```bash
-python analytics.py all --out build2 --seed 123 --days 56 --users-per-day 85
+python -X utf8 analytics.py inspect assets/example.csv
+python -X utf8 analytics.py events assets/example.csv --out relay-report --funnel signup session_start purchase
 ```
 
-Separate generation and reporting commands:
+`inspect` shows the matched columns, date range, event frequencies, duplicate count, and purchase coverage. `events` writes an interactive `dashboard.html`, aggregate `metrics.json`, and individual CSV tables. Use a new output directory for each run.
+
+Each row represents one event. Only three columns are required.
+
+```csv
+user_id,event_time,event_name
+p01,2026-01-01T08:00:00Z,signup
+p01,2026-01-01T08:03:00Z,session_start
+p01,2026-01-02T11:00:00Z,session_start
+```
+
+| Optional fields | Purpose |
+| --- | --- |
+| `event_id` | Remove repeated events. Conflicting rows with the same ID stop the import. |
+| `signup_date`, `platform` | Group players by registration week and first recorded platform. |
+| `amount`, `currency` | Calculate gross revenue, ARPU, ARPPU, and cumulative spend per new player. Use one currency per file. |
+| `variant` | Compare purchase conversion after assignment to an experiment. Supply one experiment per file. |
+
+For custom logs, match field names with `--map user_id=account_id` and event labels with `--signup register --purchase order_paid`. Use `--tz +08:00` to change the calendar boundary from UTC. If the latest day is incomplete, set `--end YYYY-MM-DD` to the last complete day. See [input formats and options](references/data.md#input).
+
+**Privacy.** The CLI processes files locally. Reports omit raw player IDs but retain event names, platform labels, group names, and aggregate counts. Review small groups and labels before sharing. If you use an agent, its own file access and data policies also apply.
+
+## Use as an agent skill
+
+From a fresh clone, build the portable ZIP and install the skill for the current Codex user.
 
 ```bash
-python analytics.py generate --db build3/game.db --seed 42
-python analytics.py report --db build3/game.db --out build3/report
-python analytics.py report --db build3/game.db --start 2025-09-08 --end 2025-09-28 --out build3/subset
+python -X utf8 package_skill.py --install
 ```
 
-The CLI refuses to overwrite an existing simulation DB unless `--replace` is explicitly passed. Only regenerate project-owned data. `--replace` deletes and recreates the chosen DB. Reports never write the source DB. Dates use `YYYY-MM-DD` and must lie within the simulated observation horizon.
+To build only, run `python -X utf8 package_skill.py`. The output is `dist/game-analytics.zip`. The installer leaves existing archives and installations untouched. Use `--out` with a new archive path to build another copy.
 
-## Architecture / 数据结构
+For manual setup, extract the ZIP into one of the directories below. [SKILL.md](SKILL.md) should be directly inside `game-analytics/`, alongside the bundled scripts, SQL, and assets.
 
-```text
-Seeded Python generator
-       │
-       ▼
-SQLite  players ──< sessions ──< events / raids
-       │
-       ▼
-SQL metric queries (six independent .sql files in the root)
-       │
-       ▼
-metrics.json + six CSV tables + dashboard.html
+| Agent | Skill directory | How to invoke |
+| --- | --- | --- |
+| [Codex](https://developers.openai.com/codex/skills/) | `~/.agents/skills/game-analytics/` | `$game-analytics` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/game-analytics/` | `/game-analytics` |
+| [Cursor](https://cursor.com/docs/context/skills) | `.cursor/skills/game-analytics/` in your project | Select the skill in the agent. |
+
+Try these prompts in a new session.
+
+> $game-analytics Run the synthetic demo and show me which tutorial step loses the most players. Include the counts and the step conversion rate.
+
+> $game-analytics Inspect events.csv, flag any gaps in tracking, and generate an offline report. Compare D7 retention by platform and explain who qualifies for the denominator.
+
+## Metric choices
+
+- **Activity.** DAU, WAU, and MAU count distinct players over trailing 1, 7, and 30 calendar days. Every event except signup counts as activity. Filter passive notifications and system events before importing. Missing days count as zero.
+- **Retention.** D1, D7, and D30 measure returns on the exact target day. Each lag has its own eligible population. Without registration data, Relay labels the cohorts as first seen.
+- **Funnels.** A custom funnel follows each player's events in time order across sessions. Each player counts once per stage. Without a custom path, the report follows new players through activation and payment.
+- **Experiments.** For two eligible arms, Relay reports the conversion difference in percentage points, a 95% confidence interval, and a two-sided test. Check randomization and exclusions before attributing an effect to the treatment.
+- **Exploratory models.** The report includes behavioral clusters, a 30-day revenue estimate, and a seven-day inactivity forecast when enough data is available. The forecast includes a time-based validation score against a historical baseline. A week of inactivity does not establish permanent churn.
+
+See [the metric reference](references/data.md) for formulas, eligibility rules, and model limits.
+
+## Development and verification
+
+```bash
+python -m unittest discover -v
 ```
 
-| Table | Grain | Important fields |
-|---|---|---|
-| `players` | one simulated sign-up | player_id, signup_date, platform, region |
-| `sessions` | one session | session_id, player_id, session_date, minutes |
-| `events` | one milestone within a session | event_id, session_id, event_minute, event_type |
-| `raids` | one finished simulated raid | raid_id, session_id, role, extracted |
-| `dataset_meta` | one configuration value | seed, start/end date, source |
+The tests compare event metrics against SQLite queries and independent rolling counts. They also cover duplicate payments, out-of-order events, observation cutoffs, experiment exclusions, and the CLI inside a freshly extracted ZIP.
 
-Foreign keys protect the relationships. SQL indexes support joins by date and player. The synthetic generator uses explicit start/end dates, seeded pseudo-random numbers, role outcome probabilities, and a decaying activity probability; parameters are demonstrative assumptions, not inferred from real users. The report range is a complete-day observation window.
+| Component | Responsibility |
+| --- | --- |
+| [analytics.py](analytics.py) | Command entry point and seeded game simulation |
+| [scripts/ingest.py](scripts/ingest.py) | CSV validation, timestamps, deduplication, and temporary SQLite storage |
+| [scripts/analysis.py](scripts/analysis.py) | Player-level aggregation, rolling activity, retention, and funnels |
+| [scripts/models.py](scripts/models.py) | Statistical tests, segmentation, and exploratory forecasts |
+| [scripts/relay.py](scripts/relay.py) | Event generation, report assembly, and export |
 
-## Metric definitions / 指标口径
+### Original SQLite simulator
 
-| Metric | Formula / denominator | Important caveat |
-|---|---|---|
-| DAU / 日活 | distinct users with ≥1 session per UTC day | repeat sessions count once; calendar includes zero-activity days |
-| Sessions / 会话数 | count session rows, per day; mean minutes per recorded session | not unique users |
-| D1 / D7 retention | sign-ups with a session exactly on signup + 1 / 7 days, divided by eligible sign-ups | eligible only when the target date is within the observation window; **not rolling retention**; repeat target-day sessions do not duplicate users |
-| Weekly cohorts | group signup dates to Monday; compute eligible D1/D7 counts independently | a partial last cohort may have fewer eligible members; use counts rather than averaging rates |
-| Day-0 tutorial funnel | unique signup users → day-0 session → start → completion → raid entered | progression requires milestone records with non-decreasing minute offsets within one session; percentages share total signups denominator; no cross-session tutorial tracking |
-| Role extraction | successful outcomes / recorded finished raids by role | counts finished simulated raids, not unique players; selection, skill and assumptions confound balance comparisons |
-| Platform D7 | same D7 definition, grouped by recorded player platform | observational segmentation, not proof of a platform effect |
+Run `python analytics.py all --out build` to reproduce the original 42-day scenario. Open `build/report/dashboard.html`. The [original SQL funnel](funnel.sql) requires the tutorial steps to occur in the same session on signup day. The CSV demo uses an ordered path across sessions, so the results answer different questions.
 
-### Why eligible denominators matter / 为什么必须处理观察截尾
+See the [SQLite walkthrough](references/sqlite.md) for the schema, sample queries, and original benchmarks. The [project walkthrough](INTERVIEW_NOTES.md) explains three edge cases using the small CSV.
 
-If observation ends on September 10, a player who signs up September 9 can be included in D1 but not D7. Counting that player as a D7 non-returner would bias the rate down. For a weekly cohort, sum the actual eligible counts before dividing; do not average daily percentages with unequal denominators.
-
-If a player makes three sessions on D1, that produces three session records but only one returning player. Tests cover both traps explicitly.
-
-## Sample simulation results / 模拟结果示例
-
-From `python analytics.py all --out build --seed 42` (42 days, base 70 signups/day):
-
-- 3,296 simulated signup records.
-- D1 exact-day retention: **1,531 / 3,216 = 47.61%**.
-- D7 exact-day retention: **264 / 2,742 = 9.63%**.
-- Day-0 tutorial completion: **2,043 / 3,296 = 61.98%**; first valid raid entry: **1,779 / 3,296 = 53.97%**.
-- Role outcomes among finished simulated raids: guardian 2,410/4,671; runner 2,786/4,604; scout 2,546/4,529.
-
-These are simulated metrics, not measured business results. One next analytical question is why the tutorial-completion-to-raid step loses 264 of the 2,043 eligible stage participants. Hypotheses such as UI friction would require real event data or a controlled experiment; the synthetic model cannot validate them.
-
-## Tests / 测试与面试准备
-
-Eight tests use small deterministic fixture datasets for DAU/session duplication, zero-day handling, D1/D7 right-censoring, weighted cohort aggregation, out-of-order/cross-session funnel exclusion, role outcomes, invalid date windows, reproducibility and output generation.
-
-Run `python -m unittest test_metrics -v`. Try altering seed, sample size and date range; explain the resulting changes. For a resume or interview, describe what you can independently explain and identify AI assistance honestly. Suggested learning exercises:
-
-1. Read `retention.sql`, replace lag 7 with lag 3, and add an appropriate fixture assertion.
-2. Explain why `COUNT(DISTINCT player_id)` is different from `COUNT(*)` and why a zero-day date spine is needed.
-3. Add funnel step-to-step conversion as a report column without changing the signup-denominator rate.
-4. Add a day-0 tutorial-completion vs. D7 retention segmentation and explain confounding, then consider a controlled experiment.
-
-## Limitations / 局限性
-
-- Only the first onboarding path has tutorial/entry/finish event logs; later outcomes use the separate raids table. Event times are simulated minute offsets, not full production timestamps; no late-arrival, timezone conversion, or session stitching logic. Real telemetry requires those validation rules.
-- The tutorial funnel is intentionally within-session and day-0 only; an actual cross-session journey would require a different metric definition and data reconciliation.
-- Outcome comparisons are descriptive. This project does not claim to estimate causality, monetization, production reliability or commercial scale.
-- The dashboard is an offline snapshot, not an interactive production BI service.
-
-## Portfolio acknowledgement / 作品说明
-
-Developed as a small AI-assisted portfolio learning exercise; independently run, review, modify and understand the code before discussing it in an interview. Do not represent this example as a commercial game's dataset or claim simulated numbers as a real improvement.
-
-
-**GitHub layout:** SQL, sample reports and tests are in this repository’s root to simplify direct web upload. Generated reports still go to build/report. The metric implementation and definitions are unchanged.
+Relay is an AI-assisted portfolio project. All bundled event data, revenue, and experiment results come from simulations.
